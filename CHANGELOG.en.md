@@ -13,3 +13,4 @@ This file tracks maintenance history for the `SanHsien/carl-3d-ppt` fork only. U
 - Fixed 3 Windows path portability issues in upstream scripts (registered in `docs/fork/DIVERGENCE.md`):
   - `scripts/selftest.mjs`: replaced `new URL(import.meta.url).pathname` with `fileURLToPath(import.meta.url)`.
   - `scripts/shoot.mjs` and `scripts/record.mjs`: replaced `process.env.HOME` and raw string concatenation passed to `createRequire` with `os.homedir()` and `path.join(..., 'package.json')`, checking both `.claude` and `.agents`.
+- Fixed 2 CodeQL high alerts (`js/incomplete-multi-character-sanitization` #1 / #2) in `scripts/build.mjs` by replacing single-pass comment and tag stripping in `lint()` with fixpoint loops (registered in `docs/fork/DIVERGENCE.md`).

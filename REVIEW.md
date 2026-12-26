@@ -9,6 +9,7 @@
 | --- | --- | --- | --- | --- |
 | R-01 | `scripts/selftest.mjs` Windows 路徑錯誤 | `new URL(import.meta.url).pathname` 在 Windows 回傳 `/D:/...`，`path.join` 組出 `C:\D:\...`，執行即 `ENOENT` | 改用 `fileURLToPath(import.meta.url)` | `tests/test_windows_scripts.py` 與 `node scripts/selftest.mjs` 全數 16 項通過（exit 0） |
 | R-02 | `scripts/shoot.mjs`、`scripts/record.mjs` Playwright 探索路徑不相容 Windows | 使用 `process.env.HOME + '/.claude/skills/gstack/'` 與 `process.cwd() + '/'` 傳給 `createRequire`，Windows 上 `HOME` 常未定義且尾斜線路徑格式不一致 | 改用 `os.homedir()` 與 `path.join(dir, 'package.json')`，並同時檢查 `.claude` 與 `.agents` 目錄 | `tests/test_windows_scripts.py` 靜態契約測試與 `node --check` |
+| R-03 | `scripts/build.mjs` 2 筆 CodeQL high 告警（#1、`#2`） | `lint()` 第 73、124 行單次 `.replace()` 觸發 `js/incomplete-multi-character-sanitization` | 改用 `stripComments()`（含 `--!?>`）與 `stripTags()` 不動點迴圈 | `tests/test_windows_scripts.py` 巢狀註解／標籤回歸測試與 `selftest.mjs` |
 
 ## 已知限制 / 未實測項目
 

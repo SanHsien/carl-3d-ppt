@@ -70,7 +70,25 @@ fs.writeFileSync(out, final);
 console.log(JSON.stringify({ out: path.resolve(out), slides: slides.length, beats: slides.reduce((a, s) => a + s.beats, 0), scenes: used, cues: cues ? cues.beats.length : 0, inlinedAudio, inlinedGlb, kb: Math.round(final.length / 1024), warnings: warns.length }, null, 1));
 
 export function lint(src, baseDir = process.cwd()) {
-  const html = src.replace(/<!--(?!(?:THREE|GLTF_LOADER)-->)[\s\S]*?-->/g, '');
+  const stripComments = input => {
+    let prev;
+    let out = input;
+    do {
+      prev = out;
+      out = out.replace(/<!--(?!(?:THREE|GLTF_LOADER)-->)[\s\S]*?--!?>/g, '');
+    } while (out !== prev);
+    return out;
+  };
+  const stripTags = input => {
+    let prev;
+    let out = input;
+    do {
+      prev = out;
+      out = out.replace(/<[^>]*>/g, '');
+    } while (out !== prev);
+    return out;
+  };
+  const html = stripComments(src);
   const errors = [], warns = [];
   const err = m => errors.push(m), warn = m => warns.push(m);
   const BUILTIN = ['office', 'tower', 'gears', 'swarm', 'dominoes', 'calendar', 'lamp', 'aim', 'bars', 'globe'];
@@ -121,7 +139,7 @@ export function lint(src, baseDir = process.cwd()) {
     if (h2s.length > 1 && h2s.some(h => !/data-only=/.test(h[1]))) err(`${tag} 有 ${h2s.length} 个 <h2>：同一页多句标题只能放在 .swap 里、每句带 data-only="拍号"`);
     for (const h of h2s) {
       const cls = (h[1].match(/class="([^"]*)"/) || [, ''])[1], tier = /\bxl\b/.test(cls) ? 'xl' : /\bs\b/.test(cls) ? 's' : '';
-      const lines = h[2].replace(/<(?!br)[^>]+>/g, '').split(/<br\s*\/?>/);
+      const lines = h[2].split(/<br\s*\/?>/i).map(stripTags);
       if (lines.length > 3) err(`${tag} 标题 ${lines.length} 行：最多 3 行`);
       for (const l of lines) {
         const wv = [...l.replace(/&[a-z]+;/g, 'x').trim()].reduce((n, c) => n + (/[　-鿿＀-￯]/.test(c) ? 1 : .56), 0);

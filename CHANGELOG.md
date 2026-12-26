@@ -13,3 +13,4 @@
 - 修補上游腳本 3 處 Windows 路徑相容性缺陷（登記於 `docs/fork/DIVERGENCE.md`）：
   - `scripts/selftest.mjs`：改用 `fileURLToPath(import.meta.url)` 取代 `new URL(import.meta.url).pathname`。
   - `scripts/shoot.mjs`、`scripts/record.mjs`：改用 `os.homedir()` 與 `path.join(..., 'package.json')` 解析 Playwright 路徑，支援 `.claude` 與 `.agents` 目錄。
+- 修補 `scripts/build.mjs` 兩筆 CodeQL high 告警（`js/incomplete-multi-character-sanitization` #1 / `#2`）：將 `lint()` 內註解與標籤移除改為不動點迴圈（登記於 `docs/fork/DIVERGENCE.md`）。

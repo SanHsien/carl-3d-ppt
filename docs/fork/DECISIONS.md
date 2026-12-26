@@ -36,3 +36,11 @@
   - **PR 軸**：0 筆。
   - **Issue #1**（`closed`，標題 `PRESINTATION`）：內容僅為 `<!-- Failed to upload "TАСТЕЛМАШ (территория).pdf" -->`，屬外部使用者上傳失敗之無效空 issue，**略過不採用**。
   - **觸發條件**：上游 `main` 出現 `003db6c` 之後的 commit、PR > 0 或 issue > 1。
+
+## D-06：修補 `scripts/build.mjs` 兩筆 CodeQL high 告警（2026-12-26）
+
+- **告警來源**：CodeQL `javascript-typescript security scan` 於 commit `226e842` 報出：
+  - `#1`：`js/incomplete-multi-character-sanitization` @ `scripts/build.mjs:73`
+  - `#2`：`js/incomplete-multi-character-sanitization` @ `scripts/build.mjs:124`
+- **決定**：在 `lint()` 內改用不動點（fixpoint）迴圈 `stripComments()`（涵蓋 `--!?>` 且保留 `<!--THREE-->`、`<!--GLTF_LOADER-->`）與 `stripTags()`（先依 `<br>` 分行再逐行清除標籤），不更動頂層 CLI 行為，並登記於 [`DIVERGENCE.md`](DIVERGENCE.md) 與補回歸測試 `tests/test_windows_scripts.py`。
+- **觸發條件**：上游合併等效淨化修正時改採上游並移除對應分岔列。
