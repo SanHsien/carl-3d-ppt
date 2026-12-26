@@ -31,6 +31,10 @@ def test_playwright_lookup_scripts_do_not_depend_on_posix_home() -> None:
         assert "process.env.HOME" not in text, f"{rel} still uses process.env.HOME"
         assert "os.homedir()" in text, f"{rel} should use os.homedir()"
         assert "package.json" in text, f"{rel} should pass package.json path to createRequire"
+        assert "CARL_3D_PPT_PLAYWRIGHT_DIR" in text, f"{rel} should allow CARL_3D_PPT_PLAYWRIGHT_DIR override"
+        assert "APPDATA" in text, f"{rel} should probe Windows global npm APPDATA dir"
+        assert "--use-angle=d3d11" in text, f"{rel} should prefer ANGLE D3D11 on Windows"
+        assert "--gpu" in text and "CARL_3D_PPT_GPU" in text, f"{rel} should expose --gpu / CARL_3D_PPT_GPU"
 
 
 def test_build_strips_nested_comments_and_tags(tmp_path: Path) -> None:

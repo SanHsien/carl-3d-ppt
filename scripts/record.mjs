@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // carl-3d-ppt record: render the full timed 3D deck deterministically to MP4 (with muxed voice/BGM or cue-click track)
 // + transition audit keyframes for native audio-video self-review (e.g. GPT-6.3 Astra Persistent mode).
-// usage: node record.mjs <deck.html> [outDir] [--fps 24] [--width 1280] [--height 720] [--audio mix.mp3] [--max-sec 90]
+// usage: node record.mjs <deck.html> [outDir] [--fps 24] [--width 1280] [--height 720] [--audio mix.mp3] [--max-sec 90] [--gpu auto|d3d11|metal|swiftshader]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const pos = [];
-const opts = { fps: 24, width: 1280, height: 720, audio: '', maxSec: 0 };
+const opts = { fps: 24, width: 1280, height: 720, audio: '', maxSec: 0, gpu: process.env.CARL_3D_PPT_GPU || 'auto' };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--fps') opts.fps = Math.max(8, Math.min(60, +args[++i] || 24));
@@ -19,11 +19,12 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--height') opts.height = Math.max(360, +args[++i] || 720);
   else if (a === '--audio') opts.audio = args[++i] || '';
   else if (a === '--max-sec') opts.maxSec = Math.max(0, +args[++i] || 0);
+  else if (a === '--gpu') opts.gpu = args[++i] || 'auto';
   else pos.push(a);
 }
 const [deck, outArg] = pos;
 if (!deck) {
-  console.error('usage: node record.mjs <deck.html> [outDir] [--fps 24] [--width 1280] [--height 720] [--audio mix.mp3] [--max-sec N]');
+  console.error('usage: node record.mjs <deck.html> [outDir] [--fps 24] [--width 1280] [--height 720] [--audio mix.mp3] [--max-sec N] [--gpu auto|d3d11|metal|swiftshader]');
   process.exit(2);
 }
 
@@ -36,20 +37,45 @@ fs.mkdirSync(kfDir, { recursive: true });
 let chromium;
 const homeDir = os.homedir();
 const searchDirs = [
+  process.env.CARL_3D_PPT_PLAYWRIGHT_DIR,
   process.cwd(),
+  ...(process.env.NODE_PATH ? process.env.NODE_PATH.split(path.delimiter) : []),
+  ...(process.env.APPDATA ? [
+    path.join(process.env.APPDATA, 'npm', 'node_modules'),
+    path.join(process.env.APPDATA, 'npm', 'node_modules', '@playwright', 'mcp'),
+  ] : []),
   path.join(homeDir, '.claude', 'skills', 'gstack'),
   path.join(homeDir, '.agents', 'skills', 'gstack'),
-];
+].filter(Boolean);
 for (const dir of searchDirs) {
-  try { ({ chromium } = createRequire(path.join(dir, 'package.json'))('playwright')); break; } catch {}
+  for (const modName of ['playwright', 'playwright-core']) {
+    try { ({ chromium } = createRequire(path.join(dir, 'package.json'))(modName)); break; } catch {}
+  }
+  if (chromium) break;
 }
-if (!chromium) { console.error('找不到 playwright：在 ~/.claude/skills/gstack 或 ~/.agents/skills/gstack 里有一份，或在当前目录 npm i playwright'); process.exit(2); }
+if (!chromium) { console.error('找不到 playwright：請設 CARL_3D_PPT_PLAYWRIGHT_DIR，或在當前目錄 npm i playwright，或使用全域 @playwright/mcp / ~/.agents/skills/gstack'); process.exit(2); }
 
-const gpu = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-const launchOpts = { args: [...gpu, '--ignore-gpu-blocklist', '--enable-gpu'] };
-let browser;
-try { browser = await chromium.launch(launchOpts); }
-catch { browser = await chromium.launch({ ...launchOpts, channel: 'chrome' }); }
+function gpuCandidates(mode) {
+  if (mode === 'metal') return [['--use-angle=metal']];
+  if (mode === 'd3d11') return [['--use-angle=d3d11']];
+  if (mode === 'swiftshader') return [['--use-angle=swiftshader', '--enable-unsafe-swiftshader']];
+  if (process.platform === 'darwin') return [['--use-angle=metal']];
+  if (process.platform === 'win32') return [['--use-angle=d3d11'], ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']];
+  return [['--use-angle=swiftshader', '--enable-unsafe-swiftshader']];
+}
+let browser, activeGpu = '';
+for (const gpu of gpuCandidates(opts.gpu)) {
+  const launchOpts = { args: [...gpu, '--ignore-gpu-blocklist', '--enable-gpu'] };
+  try {
+    try { browser = await chromium.launch(launchOpts); }
+    catch { browser = await chromium.launch({ ...launchOpts, channel: 'chrome' }); }
+    activeGpu = gpu[0].replace('--use-angle=', '');
+    break;
+  } catch (e) {
+    if (opts.gpu !== 'auto') throw e;
+  }
+}
+if (!browser) { console.error('無法啟動 Chromium（已嘗試全部 GPU 後端）'); process.exit(2); }
 
 const page = await browser.newPage({ viewport: { width: opts.width, height: opts.height } });
 const url = pathToFileURL(path.resolve(deck)).href;
@@ -221,6 +247,7 @@ fs.rmSync(tmpDir, { recursive: true, force: true });
 
 const report = {
   deck: path.resolve(deck),
+  gpu: activeGpu,
   mp4: mp4Path,
   auditContact,
   duration: +duration.toFixed(2),

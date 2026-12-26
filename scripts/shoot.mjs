@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // carl-3d-ppt shoot: render every slide × beat headless on the GPU, audit layout, write a contact sheet.
-// usage: node shoot.mjs <deck.html> [outDir]   → outDir/NN-b.jpg, contact.jpg, shots.json; exit 1 on layout errors
+// usage: node shoot.mjs <deck.html> [outDir] [--gpu auto|d3d11|metal|swiftshader]   → outDir/NN-b.jpg, contact.jpg, shots.json; exit 1 on layout errors
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,28 +8,60 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-const [, , deck, outArg] = process.argv;
-if (!deck) { console.error('usage: node shoot.mjs <deck.html> [outDir]'); process.exit(2); }
+const rawArgs = process.argv.slice(2);
+const pos = [];
+let gpuMode = process.env.CARL_3D_PPT_GPU || 'auto';
+for (let i = 0; i < rawArgs.length; i++) {
+  if (rawArgs[i] === '--gpu') gpuMode = rawArgs[++i] || 'auto';
+  else pos.push(rawArgs[i]);
+}
+const [deck, outArg] = pos;
+if (!deck) { console.error('usage: node shoot.mjs <deck.html> [outDir] [--gpu auto|d3d11|metal|swiftshader]'); process.exit(2); }
 const outDir = path.resolve(outArg || path.join(path.dirname(deck), 'shots'));
 fs.mkdirSync(outDir, { recursive: true });
 let chromium;
 const homeDir = os.homedir();
 const searchDirs = [
+  process.env.CARL_3D_PPT_PLAYWRIGHT_DIR,
   process.cwd(),
+  ...(process.env.NODE_PATH ? process.env.NODE_PATH.split(path.delimiter) : []),
+  ...(process.env.APPDATA ? [
+    path.join(process.env.APPDATA, 'npm', 'node_modules'),
+    path.join(process.env.APPDATA, 'npm', 'node_modules', '@playwright', 'mcp'),
+  ] : []),
   path.join(homeDir, '.claude', 'skills', 'gstack'),
   path.join(homeDir, '.agents', 'skills', 'gstack'),
-];
+].filter(Boolean);
 for (const dir of searchDirs) {
-  try { ({ chromium } = createRequire(path.join(dir, 'package.json'))('playwright')); break; } catch {}
+  for (const modName of ['playwright', 'playwright-core']) {
+    try { ({ chromium } = createRequire(path.join(dir, 'package.json'))(modName)); break; } catch {}
+  }
+  if (chromium) break;
 }
-if (!chromium) { console.error('找不到 playwright：在 ~/.claude/skills/gstack 或 ~/.agents/skills/gstack 里有一份，或在当前目录 npm i playwright'); process.exit(2); }
+if (!chromium) { console.error('找不到 playwright：請設 CARL_3D_PPT_PLAYWRIGHT_DIR，或在當前目錄 npm i playwright，或使用全域 @playwright/mcp / ~/.agents/skills/gstack'); process.exit(2); }
 
-// metal = the Mac GPU; swiftshader is ~100x slower on these scenes
-const gpu = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-const launchOpts = { args: [...gpu, '--ignore-gpu-blocklist', '--enable-gpu'] };
-let browser;
-try { browser = await chromium.launch(launchOpts); }
-catch { browser = await chromium.launch({ ...launchOpts, channel: 'chrome' }); }
+// macOS -> metal; Windows -> d3d11 (with swiftshader fallback in auto mode); Linux -> swiftshader
+function gpuCandidates(mode) {
+  if (mode === 'metal') return [['--use-angle=metal']];
+  if (mode === 'd3d11') return [['--use-angle=d3d11']];
+  if (mode === 'swiftshader') return [['--use-angle=swiftshader', '--enable-unsafe-swiftshader']];
+  if (process.platform === 'darwin') return [['--use-angle=metal']];
+  if (process.platform === 'win32') return [['--use-angle=d3d11'], ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']];
+  return [['--use-angle=swiftshader', '--enable-unsafe-swiftshader']];
+}
+let browser, activeGpu = '';
+for (const gpu of gpuCandidates(gpuMode)) {
+  const launchOpts = { args: [...gpu, '--ignore-gpu-blocklist', '--enable-gpu'] };
+  try {
+    try { browser = await chromium.launch(launchOpts); }
+    catch { browser = await chromium.launch({ ...launchOpts, channel: 'chrome' }); }
+    activeGpu = gpu[0].replace('--use-angle=', '');
+    break;
+  } catch (e) {
+    if (gpuMode !== 'auto') throw e;
+  }
+}
+if (!browser) { console.error('無法啟動 Chromium（已嘗試全部 GPU 後端）'); process.exit(2); }
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const url = pathToFileURL(path.resolve(deck)).href;
 const errs = [];
@@ -80,7 +112,7 @@ try {
   fs.rmSync(listFile, { force: true });
   contact = path.join(outDir, 'contact.jpg');
 } catch (e) { problems.push('（接触表没生成：' + (e.code === 'ENOENT' ? '没有 ffmpeg' : String(e.stderr || e.message).trim().slice(0, 120)) + '）'); }
-const report = { deck: path.resolve(deck), shots: shots.length, contact, problems, pageErrors: [...new Set(errs)] };
+const report = { deck: path.resolve(deck), gpu: activeGpu, shots: shots.length, contact, problems, pageErrors: [...new Set(errs)] };
 fs.writeFileSync(path.join(outDir, 'shots.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify(report, null, 1));
 process.exit(problems.filter(p => !p.startsWith('（')).length || report.pageErrors.length ? 1 : 0);

@@ -44,3 +44,13 @@
   - `#2`：`js/incomplete-multi-character-sanitization` @ `scripts/build.mjs:124`
 - **決定**：在 `lint()` 內改用不動點（fixpoint）迴圈 `stripComments()`（涵蓋 `--!?>` 且保留 `<!--THREE-->`、`<!--GLTF_LOADER-->`）與 `stripTags()`（先依 `<br>` 分行再逐行清除標籤），不更動頂層 CLI 行為，並登記於 [`DIVERGENCE.md`](DIVERGENCE.md) 與補回歸測試 `tests/test_windows_scripts.py`。
 - **觸發條件**：上游合併等效淨化修正時改採上游並移除對應分岔列。
+
+## D-07：Windows 11 實機瀏覽器煙霧測試、全域 Playwright 探索與 ANGLE D3D11 加速（2026-12-27）
+
+- **問題**：實機於 Windows 11 檢查時發現兩處瓶頸：(1) 若未安裝 `gstack`，`shoot.mjs`／`record.mjs` 無法命中全域 npm 之 `@playwright/mcp` 內建 Playwright，亦無環境變數覆寫；(2) 非 macOS 寫死 `--use-angle=swiftshader`，導致軟體渲染耗時偏長。
+- **實測數據**（Windows 11 + Node v26.12.1 + FFmpeg 9.1 + NVIDIA GeForce RTX 3060，標的 `assets/template.html` 建置之 `12` 頁／`26` 拍簡報）：
+  - `--use-angle=d3d11`：`26` 拍截圖 **`8.38 s`**、`120` 幀（5s @ 24fps）錄影 **`4.52 s`**、`0` console/page 錯誤。
+  - `--use-angle=swiftshader`：`26` 拍截圖 `59.16 s`、`120` 幀錄影 `29.14 s`、`0` 錯誤。
+  - D3D11 實測加速：**截圖 `7.06×`、錄影 `6.45×`**。
+- **決定**：擴充 `scripts/shoot.mjs` 與 `scripts/record.mjs` 支援 `CARL_3D_PPT_PLAYWRIGHT_DIR`、`NODE_PATH`、`%APPDATA%\npm\node_modules`（含 `@playwright/mcp`）探索，並新增 `--gpu auto|d3d11|metal|swiftshader`（環境變數 `CARL_3D_PPT_GPU`），Windows `auto` 優先 `d3d11` 並保留 `swiftshader` 回退；同步登記於 [`DIVERGENCE.md`](DIVERGENCE.md) 並於 `ROADMAP.md` 結案對應中期煙霧測試項目。
+- **觸發條件**：上游合併等效 Windows D3D11 與彈性 Playwright 探索邏輯時改採上游。
