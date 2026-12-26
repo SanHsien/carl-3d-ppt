@@ -2,7 +2,7 @@
 
 # carl-3d-ppt
 
-> **Fork 說明**：本 repo 為 [`LearnPrompt/carl-3d-ppt`](https://github.com/LearnPrompt/carl-3d-ppt)（原作者 LearnPrompt / Carl，MIT License）的 Windows-first 維護型 fork。主要補齊 Windows 腳本路徑相容性、CI／Dependabot／CodeQL／上游追蹤骨架，以及維護文件。差異與治理細節見 [`FORK.md`](FORK.md)、[`NOTICE.md`](NOTICE.md)、[`docs/fork/DECISIONS.md`](docs/fork/DECISIONS.md)、[`docs/fork/DEVELOPMENT.md`](docs/fork/DEVELOPMENT.md) 與 [`ROADMAP.md`](ROADMAP.md)。
+> **Fork 說明**：本 repo 為 [`LearnPrompt/carl-3d-ppt`](https://github.com/LearnPrompt/carl-3d-ppt)（原作者 LearnPrompt / Carl，MIT License）的 Windows-first 維護型 fork。主要補齊 Windows 腳本路徑相容性、CI／Dependabot／CodeQL／上游追蹤骨架，以及維護文件與實戰技巧整理。差異與治理細節見 [`FORK.md`](FORK.md)、[`NOTICE.md`](NOTICE.md)、[`docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md`](docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md)、[`docs/fork/DECISIONS.md`](docs/fork/DECISIONS.md)、[`docs/fork/DEVELOPMENT.md`](docs/fork/DEVELOPMENT.md) 與 [`ROADMAP.md`](ROADMAP.md)。
 
 **把任何簡報、演講稿、產品發表或歷史科普做成一個 100% 離線單檔 3D HTML 互動演示。**  
 文字層用風格鎖（CS-1）守住清晰排印骨架，場景層放開到「一頁一畫風」——支援 Blender 精雕高模、Cycles 光照/AO 烘焙、Meshopt 壓縮、Three.js 60 fps 即時互動，以及配音節拍防劇透與帶聲錄影盲審閉環。雙擊即可播放，零外部網路請求。
@@ -138,7 +138,7 @@ carl-3d-ppt/
 ├── assets/                           # template.html、Three.js r187、GLTFLoader、MeshoptDecoder、離線字型
 ├── scripts/                          # build.mjs、shoot.mjs、record.mjs、selftest.mjs
 ├── docs/                             # 上游 GitHub Pages 展示站（趙州橋、紅椅、GoodCase v2、影片廳、v1）
-│   └── fork/                         # 本 fork 維護文件（DECISIONS / DEVELOPMENT / UPSTREAM / DIVERGENCE / SKILL-SPEC）
+│   └── fork/                         # 本 fork 維護文件與 GPT-6.3 Astra 實戰手冊（含 GPT-6.3-ASTRA-PLAYBOOK.md）
 ├── examples/goodcase-8slides/        # 8 頁 6 畫風完整原始碼、Blender 腳本、烘焙 GLB 與驗收腳本
 ├── tools/                            # 上游追蹤、依賴新鮮度、分岔檢查、skill 驗證、連結檢查與 Windows gate
 └── tests/                            # 維護工具與 Windows 腳本合約測試
@@ -147,6 +147,9 @@ carl-3d-ppt/
 ## 致謝與授權
 
 - 原作與上游：[`LearnPrompt/carl-3d-ppt`](https://github.com/LearnPrompt/carl-3d-ppt)（LearnPrompt / Carl，MIT License）。
+- 技巧整理與參考文章（詳見 [`docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md`](docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md)）：
+  - 卡尔的AI沃茨，〈烧掉6亿token，我决定开源1个专为GPT 6.3 Astra而生的3D PPT Skill〉（2026-12-14）：https://www.woshipm.com/ai/6510234.html
+  - 数字生命卡兹克，〈我为什么如此喜欢 GPT-6.3 Astra：视频推理、3D 创作与一个新问题〉（2026-12-15）：https://www.woshipm.com/ai/6510450.html
 - 敘事語法參考 Nikita（`@fluxxrider`）的 *The Last Boring Slide*：https://x.com/fluxxrider/status/2125622238481371372
 - 風格鎖校驗思路參考 `guizang-ppt-skill`；16:9 舞台與無 `display:none` 切頁參考 `frontend-slides`。
 - 第三方元件授權：Three.js（MIT，[`assets/three.LICENSE`](assets/three.LICENSE)）、meshoptimizer（MIT，[`assets/meshoptimizer.LICENSE`](assets/meshoptimizer.LICENSE)）、Unbounded / Geist / Geist Mono（SIL OFL 1.1，[`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)）。

@@ -22,7 +22,7 @@
 | `CONTRIBUTING.md` / `SECURITY.md` / `CODE_OF_CONDUCT.md` | 貢獻、安全回報與行為準則 |
 | `CHANGELOG.md` / `CHANGELOG.en.md` | 僅記本 fork 維護歷史，不複製上游產品演進 |
 | `ROADMAP.md` / `REVIEW.md` | 本 repo 後續工作單一真相源與最新覆核快照 |
-| `docs/fork/` | 維護決策、開發對照、上游清冊、分岔登記、SKILL 規格（避開上游 GitHub Pages `docs/`） |
+| `docs/fork/` | 維護決策、開發對照、上游清冊、分岔登記、SKILL 規格與 [`GPT-6.3-ASTRA-PLAYBOOK.md`](docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md)（避開上游 GitHub Pages `docs/`） |
 | `tools/` | `check_upstream_updates.py`、`check_dependency_freshness.py`（正本同步）、`validate_skills.py`、`check_divergence.py`、`check_links.py`、`dev_check.ps1` |
 | `tests/` | pytest 合約測試與 Windows 腳本回歸測試 |
 | `.github/` | `dependabot.yml`、`dependency-deferrals.json`、`ci.yml`（Windows-only）、`codeql.yml`、`upstream-check.yml`、`dependency-freshness.yml`、issue / PR 範本 |

@@ -2,7 +2,7 @@
 
 # carl-3d-ppt
 
-> **Fork Notice**: This repository is a Windows-first maintenance fork of [`LearnPrompt/carl-3d-ppt`](https://github.com/LearnPrompt/carl-3d-ppt) (original author: LearnPrompt / Carl, MIT License). It adds Windows script path fixes, Windows-only CI, Dependabot, CodeQL, upstream tracking, and maintenance governance. See [`FORK.md`](FORK.md), [`NOTICE.md`](NOTICE.md), and [`docs/fork/DIVERGENCE.md`](docs/fork/DIVERGENCE.md) for details.
+> **Fork Notice**: This repository is a Windows-first maintenance fork of [`LearnPrompt/carl-3d-ppt`](https://github.com/LearnPrompt/carl-3d-ppt) (original author: LearnPrompt / Carl, MIT License). It adds Windows script path fixes, Windows-only CI, Dependabot, CodeQL, upstream tracking, maintenance governance, and a curated [`docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md`](docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md). See [`FORK.md`](FORK.md), [`NOTICE.md`](NOTICE.md), and [`docs/fork/DIVERGENCE.md`](docs/fork/DIVERGENCE.md) for details.
 
 **Turn any talk, product launch, or deep explainer into a 100% offline single-file 3D HTML interactive presentation.**  
 Typography and readability are locked by Style Lock CS-1, while every slide unlocks its own 3D art world — powered by Blender high-poly modeling, Cycles lighting/AO baking, Meshopt compression, 60 fps real-time Three.js interaction, anti-spoiler voiceover sync, and closed-loop audio-video self-review. Double-click to present with zero external network requests.
@@ -146,6 +146,9 @@ carl-3d-ppt/
 
 ## Credits
 
+- Technique digest & reference articles (see [`docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md`](docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md)):
+  - 卡尔的AI沃茨, *烧掉6亿token，我决定开源1个专为GPT 6.3 Astra而生的3D PPT Skill* (2026-12-14): https://www.woshipm.com/ai/6510234.html
+  - 数字生命卡兹克, *我为什么如此喜欢 GPT-6.3 Astra：视频推理、3D 创作与一个新问题* (2026-12-15): https://www.woshipm.com/ai/6510450.html
 - Narrative grammar (dull default slide that starts editing itself, one physical metaphor per scene, camera as counter, honesty tags, 1-degree callback ending) learned from Nikita (`@fluxxrider`)'s *The Last Boring Slide*: https://x.com/fluxxrider/status/2125622238481371372
 - Style-lock approach (registered allowlists + build-time validator) inspired by `guizang-ppt-skill`.
 - Fixed 16:9 scaled stage and no-`display:none` slide switching inspired by `frontend-slides`.

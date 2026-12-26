@@ -53,3 +53,21 @@ def test_attribution_and_pr_guard_files() -> None:
     assert (ROOT / "AGENTS.md").is_file()
     assert not (ROOT / "CLAUDE.md").exists()
     assert not (ROOT / "GEMINI.md").exists()
+
+
+def test_astra_playbook_and_article_credits() -> None:
+    urls = (
+        "https://www.woshipm.com/ai/6510234.html",
+        "https://www.woshipm.com/ai/6510450.html",
+    )
+    authors = ("卡尔的AI沃茨", "数字生命卡兹克")
+
+    playbook = (ROOT / "docs" / "fork" / "GPT-6.3-ASTRA-PLAYBOOK.md").read_text(encoding="utf-8")
+    for token in (*urls, *authors):
+        assert token in playbook, f"GPT-6.3-ASTRA-PLAYBOOK.md missing {token}"
+
+    for rel in ("README.md", "README.en.md", "NOTICE.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "GPT-6.3-ASTRA-PLAYBOOK.md" in text, f"{rel} missing playbook link"
+        for token in (*urls, *authors):
+            assert token in text, f"{rel} missing article credit {token}"

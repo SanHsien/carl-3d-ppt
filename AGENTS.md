@@ -9,7 +9,7 @@
 
 - `origin` 是 `SanHsien/carl-3d-ppt`，`upstream` 是原作者 repo，預設分支皆為 `main`。
 - 主要開發與完整驗收環境是 **Windows 11 + PowerShell**。依艦隊「只維護 Windows」政策，CI 測試僅在 `windows-latest` 執行。
-- 上游 `docs/` 是 GitHub Pages 互動展示站，因此本 fork 所有維護文件隔離放在 `docs/fork/`，不可混入 `docs/` 根目錄。
+- 上游 `docs/` 是 GitHub Pages 互動展示站，因此本 fork 所有維護文件與技巧整理（含 [`docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md`](docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md)）隔離放在 `docs/fork/`，不可混入 `docs/` 根目錄。
 - 根目錄只保留本檔（`AGENTS.md`）作為 AI 代理指令單一真相源，不新增 `CLAUDE.md` 或 `GEMINI.md`。
 
 ## 硬性邊界

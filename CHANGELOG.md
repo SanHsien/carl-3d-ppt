@@ -14,3 +14,4 @@
   - `scripts/selftest.mjs`：改用 `fileURLToPath(import.meta.url)` 取代 `new URL(import.meta.url).pathname`。
   - `scripts/shoot.mjs`、`scripts/record.mjs`：改用 `os.homedir()` 與 `path.join(..., 'package.json')` 解析 Playwright 路徑，支援 `.claude` 與 `.agents` 目錄。
 - 修補 `scripts/build.mjs` 兩筆 CodeQL high 告警（`js/incomplete-multi-character-sanitization` #1 / `#2`）：將 `lint()` 內註解與標籤移除改為不動點迴圈（登記於 `docs/fork/DIVERGENCE.md`）。
+- 新增 `docs/fork/GPT-6.3-ASTRA-PLAYBOOK.md`：整理兩篇 GPT-6.3 Astra 實測文章（六個案例與技術路線演進、三個核心 Prompt 心法、可複用範本、影片推理閉環與數位生產資料觀點），並於 `README.md`、`README.en.md`、`NOTICE.md` 補上原文來源與作者 credit。
