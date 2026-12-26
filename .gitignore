@@ -4,3 +4,12 @@ node_modules/
 examples/*/deck/deck.html
 examples/*/deck/shots/
 examples/*/renders/
+
+# --- fork ---
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.pyc
+upstream-review-report.md
+dependency-freshness-report.md

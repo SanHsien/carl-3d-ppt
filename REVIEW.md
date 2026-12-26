@@ -1,0 +1,16 @@
+# 覆核狀態（REVIEW.md）
+
+> 本檔記錄最新一輪覆核的風險快照，不是歷史流水帳。
+> 覆核日期：2026-12-26（初始 fork 骨架，上游基準 `003db6c`）。
+
+## 已發現並修補
+
+| 編號 | 項目 | 原始症狀 | 修補方式 | 驗證證據 |
+| --- | --- | --- | --- | --- |
+| R-01 | `scripts/selftest.mjs` Windows 路徑錯誤 | `new URL(import.meta.url).pathname` 在 Windows 回傳 `/D:/...`，`path.join` 組出 `C:\D:\...`，執行即 `ENOENT` | 改用 `fileURLToPath(import.meta.url)` | `tests/test_windows_scripts.py` 與 `node scripts/selftest.mjs` 全數 16 項通過（exit 0） |
+| R-02 | `scripts/shoot.mjs`、`scripts/record.mjs` Playwright 探索路徑不相容 Windows | 使用 `process.env.HOME + '/.claude/skills/gstack/'` 與 `process.cwd() + '/'` 傳給 `createRequire`，Windows 上 `HOME` 常未定義且尾斜線路徑格式不一致 | 改用 `os.homedir()` 與 `path.join(dir, 'package.json')`，並同時檢查 `.claude` 與 `.agents` 目錄 | `tests/test_windows_scripts.py` 靜態契約測試與 `node --check` |
+
+## 已知限制 / 未實測項目
+
+- `shoot.mjs` 與 `record.mjs` 依賴本機 Playwright Chromium 與 `ffmpeg`，本次建置未安裝瀏覽器端到端跑完；後續列於 [`ROADMAP.md`](ROADMAP.md) 中期項追蹤。
+- 上游 `assets/*.js`（`three.min.js`、`GLTFLoader.js`、`BufferGeometryUtils.js`、`SkeletonUtils.js`、`meshopt_decoder.js`）與 `docs/**` 展示站資料為第三方／展示資產，CodeQL 以 `paths-ignore` 排除以免產生雜訊。

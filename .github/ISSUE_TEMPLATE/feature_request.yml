@@ -1,0 +1,13 @@
+name: 功能建議（本 fork 維護面）
+description: 提出本 fork 的 Windows 開發體驗或維護流程改進建議
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: 產品功能建議請優先提交至上游 `LearnPrompt/carl-3d-ppt`。
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建議內容與理由
+    validations:
+      required: true

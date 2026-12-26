@@ -2,6 +2,7 @@
 // carl-3d-ppt shoot: render every slide × beat headless on the GPU, audit layout, write a contact sheet.
 // usage: node shoot.mjs <deck.html> [outDir]   → outDir/NN-b.jpg, contact.jpg, shots.json; exit 1 on layout errors
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -12,10 +13,16 @@ if (!deck) { console.error('usage: node shoot.mjs <deck.html> [outDir]'); proces
 const outDir = path.resolve(outArg || path.join(path.dirname(deck), 'shots'));
 fs.mkdirSync(outDir, { recursive: true });
 let chromium;
-for (const base of [process.cwd() + '/', process.env.HOME + '/.claude/skills/gstack/']) {
-  try { ({ chromium } = createRequire(base)('playwright')); break; } catch {}
+const homeDir = os.homedir();
+const searchDirs = [
+  process.cwd(),
+  path.join(homeDir, '.claude', 'skills', 'gstack'),
+  path.join(homeDir, '.agents', 'skills', 'gstack'),
+];
+for (const dir of searchDirs) {
+  try { ({ chromium } = createRequire(path.join(dir, 'package.json'))('playwright')); break; } catch {}
 }
-if (!chromium) { console.error('找不到 playwright：在 ~/.claude/skills/gstack 里有一份，或在当前目录 npm i playwright'); process.exit(2); }
+if (!chromium) { console.error('找不到 playwright：在 ~/.claude/skills/gstack 或 ~/.agents/skills/gstack 里有一份，或在当前目录 npm i playwright'); process.exit(2); }
 
 // metal = the Mac GPU; swiftshader is ~100x slower on these scenes
 const gpu = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];

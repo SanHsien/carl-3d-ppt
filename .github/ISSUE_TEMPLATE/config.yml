@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 本 fork 的貢獻指南
+    url: https://github.com/SanHsien/carl-3d-ppt/blob/main/CONTRIBUTING.md
+    about: 這裡是 SanHsien 的 Windows-first 維護型 fork，請先閱讀貢獻指南。
+  - name: 產品問題請回報上游
+    url: https://github.com/LearnPrompt/carl-3d-ppt/issues
+    about: 3D 渲染、Blender 管線與風格鎖功能問題請優先回報上游 repo。
+  - name: 安全性問題
+    url: https://github.com/SanHsien/carl-3d-ppt/security/advisories/new
+    about: 請私下回報，勿建立公開 Issue。

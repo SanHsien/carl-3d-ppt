@@ -1,0 +1,10 @@
+{
+  "repo": "https://github.com/LearnPrompt/carl-3d-ppt.git",
+  "branch": "main",
+  "decision_log": "docs/fork/DECISIONS.md",
+  "reviewed_through": "003db6ca739a26ae7ee8a801108101d93516c90f",
+  "reviewed_date": "2026-12-26",
+  "reviewed_pr_through": 0,
+  "reviewed_issue_through": 1,
+  "notes": "Initial fork overlay at upstream 003db6c (v2.5 + mobile switcher fix, 2026-12-13). 0 PRs; issue #1 (closed, empty PDF upload failure) reviewed and skipped. See docs/fork/DECISIONS.md."
+}

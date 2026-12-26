@@ -1,0 +1,4 @@
+{
+  "$comment": "每月依賴檢查延後清單（deferredLatest 超過即自動重啟提醒）",
+  "deferrals": {}
+}

@@ -1,6 +1,8 @@
-[中文](README.md) | English | [日本語](README.ja.md)
+[繁體中文](README.md) | [简体中文](README.zh-CN.md) | English | [日本語](README.ja.md)
 
 # carl-3d-ppt
+
+> **Fork Notice**: This repository is a Windows-first maintenance fork of [`LearnPrompt/carl-3d-ppt`](https://github.com/LearnPrompt/carl-3d-ppt) (original author: LearnPrompt / Carl, MIT License). It adds Windows script path fixes, Windows-only CI, Dependabot, CodeQL, upstream tracking, and maintenance governance. See [`FORK.md`](FORK.md), [`NOTICE.md`](NOTICE.md), and [`docs/fork/DIVERGENCE.md`](docs/fork/DIVERGENCE.md) for details.
 
 **Turn any talk, product launch, or deep explainer into a 100% offline single-file 3D HTML interactive presentation.**  
 Typography and readability are locked by Style Lock CS-1, while every slide unlocks its own 3D art world — powered by Blender high-poly modeling, Cycles lighting/AO baking, Meshopt compression, 60 fps real-time Three.js interaction, anti-spoiler voiceover sync, and closed-loop audio-video self-review. Double-click to present with zero external network requests.

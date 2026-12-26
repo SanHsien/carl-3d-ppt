@@ -34,10 +34,16 @@ fs.rmSync(kfDir, { recursive: true, force: true });
 fs.mkdirSync(kfDir, { recursive: true });
 
 let chromium;
-for (const base of [process.cwd() + '/', process.env.HOME + '/.claude/skills/gstack/']) {
-  try { ({ chromium } = createRequire(base)('playwright')); break; } catch {}
+const homeDir = os.homedir();
+const searchDirs = [
+  process.cwd(),
+  path.join(homeDir, '.claude', 'skills', 'gstack'),
+  path.join(homeDir, '.agents', 'skills', 'gstack'),
+];
+for (const dir of searchDirs) {
+  try { ({ chromium } = createRequire(path.join(dir, 'package.json'))('playwright')); break; } catch {}
 }
-if (!chromium) { console.error('找不到 playwright：在 ~/.claude/skills/gstack 里有一份，或在当前目录 npm i playwright'); process.exit(2); }
+if (!chromium) { console.error('找不到 playwright：在 ~/.claude/skills/gstack 或 ~/.agents/skills/gstack 里有一份，或在当前目录 npm i playwright'); process.exit(2); }
 
 const gpu = process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 const launchOpts = { args: [...gpu, '--ignore-gpu-blocklist', '--enable-gpu'] };
