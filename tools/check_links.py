@@ -16,8 +16,7 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
-IMAGE_PATTERN = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
-HTML_SRC_PATTERN = re.compile(r"""(?is)<img[^>]+src=["']([^"']+)["']""")
+HTML_SRC_PATTERN = re.compile(r"""(?is)<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']""")
 INLINE_CODE_PATTERN = re.compile(r"`[^`\n]*`")
 SKIP_PREFIXES = ("http://", "https://", "mailto:", "tel:", "#")
 SKIP_NAMES = {"upstream-review-report.md", "dependency-freshness-report.md"}
@@ -49,13 +48,14 @@ def _strip_code(text: str) -> str:
     kept: list[str] = []
     fence = ""
     for line in text.splitlines():
-        marker = line.lstrip()[:3]
         if fence:
-            if marker == fence:
+            end = line.strip()
+            if len(end) >= len(fence) and not end.strip(fence[0]):
                 fence = ""
             continue
-        if marker in ("```", "~~~"):
-            fence = marker
+        marker = re.match(r"^[ \t]*(`{3,}|~{3,})", line)
+        if marker:
+            fence = marker[1]
             continue
         kept.append(INLINE_CODE_PATTERN.sub("", line))
     return "\n".join(kept)
@@ -72,7 +72,7 @@ def _missing_relative(path: Path, target: str, root: Path = ROOT) -> str | None:
     target = _link_destination(target)
     if not target or target.startswith(SKIP_PREFIXES):
         return None
-    file_part = unquote(target.split("#", 1)[0])
+    file_part = unquote(target.split("#", 1)[0].split("?", 1)[0])
     if not file_part:
         return None
     resolved = (path.parent / file_part).resolve()
@@ -91,9 +91,10 @@ def _missing_relative(path: Path, target: str, root: Path = ROOT) -> str | None:
 def check_document(path: Path, root: Path = ROOT) -> list[str]:
     problems: list[str] = []
     text = _strip_code(path.read_text(encoding="utf-8"))
-    for pattern in (LINK_PATTERN, IMAGE_PATTERN, HTML_SRC_PATTERN):
+    for pattern in (LINK_PATTERN, HTML_SRC_PATTERN):
         for match in pattern.finditer(text):
-            missing = _missing_relative(path, match.group(1), root=root)
+            target = f"<{match[1]}>" if pattern is HTML_SRC_PATTERN else match[1]
+            missing = _missing_relative(path, target, root=root)
             if missing:
                 problems.append(missing)
     return problems

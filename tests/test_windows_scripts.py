@@ -97,3 +97,17 @@ def test_build_strips_nested_comments_and_tags(tmp_path: Path) -> None:
     )
     assert res_long.returncode == 1
     assert "太长" in res_long.stdout
+
+
+def test_build_rejects_hard_link_to_source(tmp_path) -> None:
+    source = tmp_path / "deck.src.html"
+    original = (ROOT / "assets" / "template.html").read_bytes()
+    source.write_bytes(original)
+    alias = tmp_path / "other.html"
+    alias.hardlink_to(source)
+    result = subprocess.run(
+        ["node", str(ROOT / "scripts" / "build.mjs"), str(source), str(alias)],
+        capture_output=True,
+    )
+    assert result.returncode == 2
+    assert source.read_bytes() == original

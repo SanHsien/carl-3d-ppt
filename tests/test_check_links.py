@@ -43,3 +43,16 @@ def test_link_escaping_repo_root_is_caught(tmp_path: Path) -> None:
     problems = check_links.check_document(doc, root=tmp_path)
     assert len(problems) == 1
     assert "逃出" in problems[0]
+
+
+def test_fence_length_and_html_sources(tmp_path) -> None:
+    def check(markdown):
+        page = tmp_path / "page.md"
+        page.write_text(markdown, encoding="utf-8")
+        return check_links.check_document(page, root=tmp_path)
+
+    assert not check("````md\n```\n[a](hidden.md)\n`````")
+    assert not check("~~~md\n[a](hidden.md)")
+    assert check("~~~\n~~~\n[a](missing.md)")
+    assert not check('<img data-src="ignored.png" src="https://example.com/a">')
+    assert check('<img src = "missing file.png">')
