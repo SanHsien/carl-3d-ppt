@@ -15,3 +15,7 @@
 
 - `shoot.mjs` 與 `record.mjs` 依賴本機 Playwright Chromium 與 `ffmpeg`，本次建置未安裝瀏覽器端到端跑完；後續列於 [`ROADMAP.md`](ROADMAP.md) 中期項追蹤。
 - 上游 `assets/*.js`（`three.min.js`、`GLTFLoader.js`、`BufferGeometryUtils.js`、`SkeletonUtils.js`、`meshopt_decoder.js`）與 `docs/**` 展示站資料為第三方／展示資產，CodeQL 以 `paths-ignore` 排除以免產生雜訊。
+
+## 2026-12-27 程式碼覆核
+
+修正 `fc06008`。建置時拒絕輸出到同一檔案的別名，避免覆寫原稿。用暫存硬連結驗證會以 2 結束且來源逐位元組不變。輸出大小採 UTF-8 位元組；文件檢查可辨識長圍欄、圖片來源及查詢參數。Windows 本機 23 項測試通過。
