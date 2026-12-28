@@ -8,11 +8,14 @@ const [, , inp, outArg] = process.argv;
 if (!inp) { console.error('usage: node build.mjs <deck.src.html> [out.html]'); process.exit(2); }
 const out = outArg || inp.replace(/\.src\.html$/, '.html');
 // Resolved names can differ for hard links, symlinks and Windows case aliases.
-const source = fs.statSync(inp, { bigint: true });
+// Check and read through one handle, so the file cannot be swapped in between.
+const inputHandle = fs.openSync(inp, 'r');
+const source = fs.fstatSync(inputHandle, { bigint: true });
 const target = fs.statSync(out, { bigint: true, throwIfNoEntry: false });
 if (path.resolve(out) === path.resolve(inp) ||
     (target && source.dev === target.dev && source.ino === target.ino)) { console.error('输出会覆盖源文件：源文件请命名为 *.src.html，或显式给出 out.html'); process.exit(2); }
-const html = fs.readFileSync(inp, 'utf8');
+const html = fs.readFileSync(inputHandle, 'utf8');
+fs.closeSync(inputHandle);
 const baseDir = path.dirname(path.resolve(inp));
 const { errors, warns, slides, used, cues, assets } = lint(html, baseDir);
 
@@ -70,7 +73,16 @@ if (assets && Object.keys(assets).length) {
   final = final.replace(/(<script\s+type="application\/json"\s+id="deck-assets"[^>]*>)[\s\S]*?(<\/script>)/, (_, a, b) => a + safeJson(packedAssets) + b);
 }
 
-fs.writeFileSync(out, final);
+// Replacing the name never writes into the file it pointed to, so the source stays intact
+// even if the output became a link to it after the check above.
+const temporary = `${out}.${process.pid}.tmp`;
+try {
+  fs.writeFileSync(temporary, final, { flag: 'wx' });
+  fs.renameSync(temporary, out);
+} catch (error) {
+  fs.rmSync(temporary, { force: true });
+  throw error;
+}
 console.log(JSON.stringify({ out: path.resolve(out), slides: slides.length, beats: slides.reduce((a, s) => a + s.beats, 0), scenes: used, cues: cues ? cues.beats.length : 0, inlinedAudio, inlinedGlb, kb: Math.round(Buffer.byteLength(final) / 1024), warnings: warns.length }, null, 1));
 
 export function lint(src, baseDir = process.cwd()) {
